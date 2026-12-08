@@ -1,0 +1,345 @@
+{
+  "name": "hermes-vscode",
+  "displayName": "Hermes Agent Teams",
+  "description": "Live monitor & controller for Hermes Agent Teams (hermes-teamsd), bidirectional PC ↔ Orange Pi workspace sync, and Hermes tools in VS Code.",
+  "version": "0.1.0",
+  "publisher": "drchifuu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DrChifuu/hermes-vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "hermes",
+    "agent-teams",
+    "multi-agent",
+    "rust",
+    "ssh",
+    "rsync"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "test": "node --test tests/*.test.mjs",
+    "package": "vsce package --no-dependencies"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "hermesTeams",
+          "title": "Hermes Agent Teams",
+          "icon": "media/hermes-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "hermesTeams": [
+        {
+          "id": "hermesTeams.teamsView",
+          "name": "Equipos Activos"
+        },
+        {
+          "id": "hermesTeams.syncView",
+          "name": "Workspaces & Sync"
+        },
+        {
+          "id": "hermesTeams.toolsView",
+          "name": "Herramientas Hermes"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "hermesTeams.openDashboard",
+        "title": "Hermes: Abrir Panel de Agent Teams",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "hermesTeams.setupWizard",
+        "title": "Hermes: Asistente de Conexión (PC / Notebook)",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "hermesTeams.reconnect",
+        "title": "Hermes: Reconectar Túnel / Servidor",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "hermesTeams.refreshAll",
+        "title": "Hermes: Actualizar Estado",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "hermesTeams.approvePlan",
+        "title": "Hermes: Aprobar Plan",
+        "icon": "$(check)"
+      },
+      {
+        "command": "hermesTeams.haltTeam",
+        "title": "Hermes: Detener Equipo",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "hermesTeams.resumeTeam",
+        "title": "Hermes: Reanudar Equipo",
+        "icon": "$(play)"
+      },
+      {
+        "command": "hermesTeams.deleteTeam",
+        "title": "Hermes: Eliminar Equipo",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "hermesTeams.sendMessage",
+        "title": "Hermes: Enviar Mensaje P2P",
+        "icon": "$(mail)"
+      },
+      {
+        "command": "hermesTeams.addWorkspaceMapping",
+        "title": "Hermes: Mapear Workspace Local ↔ Remoto",
+        "icon": "$(add)"
+      },
+      {
+        "command": "hermesTeams.syncPush",
+        "title": "Hermes Sync: Subir Local → Remoto",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "hermesTeams.syncPull",
+        "title": "Hermes Sync: Bajar Remoto → Local",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "hermesTeams.syncDryRun",
+        "title": "Hermes Sync: Vista Previa (Dry-Run)",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "hermesTeams.toggleAutoSync",
+        "title": "Hermes Sync: Alternar Auto-Sync al Guardar",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "hermesTeams.openRemoteTerminal",
+        "title": "Hermes: Abrir Terminal SSH en Workspace Remoto",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "hermesTeams.openWebui",
+        "title": "Hermes: Abrir Hermes WebUI / Bocetos",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "hermesTeams.setSidecarToken",
+        "title": "Hermes: Guardar Sidecar Token (SecretStorage)",
+        "icon": "$(key)"
+      },
+      {
+        "command": "hermesTeams.exportProfile",
+        "title": "Hermes: Exportar Perfil Portable (JSON)",
+        "icon": "$(export)"
+      },
+      {
+        "command": "hermesTeams.importProfile",
+        "title": "Hermes: Importar Perfil Portable (JSON)",
+        "icon": "$(cloud-download)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "hermesTeams.openDashboard",
+          "when": "view == hermesTeams.teamsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hermesTeams.refreshAll",
+          "when": "view == hermesTeams.teamsView || view == hermesTeams.toolsView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "hermesTeams.setupWizard",
+          "when": "view == hermesTeams.teamsView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "hermesTeams.addWorkspaceMapping",
+          "when": "view == hermesTeams.syncView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hermesTeams.openRemoteTerminal",
+          "when": "view == hermesTeams.syncView",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "hermesTeams.openDashboard",
+          "when": "view == hermesTeams.teamsView && viewItem =~ /^team:/",
+          "group": "inline@1"
+        },
+        {
+          "command": "hermesTeams.approvePlan",
+          "when": "view == hermesTeams.teamsView && viewItem == team:staged",
+          "group": "inline@2"
+        },
+        {
+          "command": "hermesTeams.haltTeam",
+          "when": "view == hermesTeams.teamsView && viewItem == team:running",
+          "group": "inline@2"
+        },
+        {
+          "command": "hermesTeams.resumeTeam",
+          "when": "view == hermesTeams.teamsView && viewItem == team:halted",
+          "group": "inline@2"
+        },
+        {
+          "command": "hermesTeams.sendMessage",
+          "when": "view == hermesTeams.teamsView && viewItem =~ /^team:(running|staged|halted)/",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "hermesTeams.deleteTeam",
+          "when": "view == hermesTeams.teamsView && viewItem =~ /^team:/",
+          "group": "2_danger@1"
+        },
+        {
+          "command": "hermesTeams.syncPush",
+          "when": "view == hermesTeams.syncView && viewItem == syncMapping",
+          "group": "inline@1"
+        },
+        {
+          "command": "hermesTeams.syncPull",
+          "when": "view == hermesTeams.syncView && viewItem == syncMapping",
+          "group": "inline@2"
+        },
+        {
+          "command": "hermesTeams.syncDryRun",
+          "when": "view == hermesTeams.syncView && viewItem == syncMapping",
+          "group": "1_sync@1"
+        },
+        {
+          "command": "hermesTeams.toggleAutoSync",
+          "when": "view == hermesTeams.syncView && viewItem == syncMapping",
+          "group": "1_sync@2"
+        },
+        {
+          "command": "hermesTeams.openRemoteTerminal",
+          "when": "view == hermesTeams.syncView && viewItem == syncMapping",
+          "group": "2_remote@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Hermes Agent Teams",
+      "properties": {
+        "hermesTeams.connectionMode": {
+          "type": "string",
+          "enum": [
+            "ssh-tunnel",
+            "direct",
+            "https-proxy"
+          ],
+          "default": "ssh-tunnel",
+          "description": "Cómo conectar con hermes-teamsd y hermes-webui: túnel SSH automático (recomendado), URL directa o proxy HTTPS."
+        },
+        "hermesTeams.sshHost": {
+          "type": "string",
+          "default": "",
+          "description": "Alias de ~/.ssh/config (ej. orangepi) o usuario@host para el túnel SSH y rsync."
+        },
+        "hermesTeams.sshPort": {
+          "type": "number",
+          "default": 0,
+          "description": "Puerto SSH opcional (0 = usar ~/.ssh/config o 22)."
+        },
+        "hermesTeams.remoteTeamsPort": {
+          "type": "number",
+          "default": 17890,
+          "description": "Puerto loopback de hermes-teamsd en el servidor remoto."
+        },
+        "hermesTeams.remoteWebuiPort": {
+          "type": "number",
+          "default": 8787,
+          "description": "Puerto loopback de hermes-webui en el servidor remoto."
+        },
+        "hermesTeams.localTeamsPort": {
+          "type": "number",
+          "default": 17891,
+          "description": "Puerto local del túnel hacia hermes-teamsd."
+        },
+        "hermesTeams.localWebuiPort": {
+          "type": "number",
+          "default": 18787,
+          "description": "Puerto local del túnel hacia hermes-webui."
+        },
+        "hermesTeams.directTeamsUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:17890",
+          "description": "URL directa de hermes-teamsd cuando connectionMode es direct o https-proxy."
+        },
+        "hermesTeams.directWebuiUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8787",
+          "description": "URL directa de hermes-webui cuando connectionMode es direct o https-proxy."
+        },
+        "hermesTeams.webuiBrowserUrl": {
+          "type": "string",
+          "default": "",
+          "description": "URL opcional para abrir Hermes WebUI / Bocetos en el navegador (vacío = usar la URL del túnel)."
+        },
+        "hermesTeams.workspaceMappings": {
+          "type": "array",
+          "default": [],
+          "description": "Lista de mapeos de repositorios local ↔ servidor remoto.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "localPath": { "type": "string" },
+              "remotePath": { "type": "string" },
+              "autoSyncOnSave": { "type": "boolean" },
+              "excludePatterns": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        },
+        "hermesTeams.syncAutoDebounceMs": {
+          "type": "number",
+          "default": 1500,
+          "description": "Espera (ms) antes de ejecutar auto-sync al guardar archivos."
+        },
+        "hermesTeams.rustHelperPath": {
+          "type": "string",
+          "default": "",
+          "description": "Ruta opcional al binario Rust hermes-vscode-sync (vacío = autodetección en PATH con fallback a TypeScript)."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

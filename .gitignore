@@ -1,0 +1,22 @@
+# Build & dependencies
+node_modules/
+extension/dist/
+extension/out/
+extension/*.vsix
+crates/hermes-vscode-sync/target/
+target/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode-test/
+
+# Secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+auth.json
